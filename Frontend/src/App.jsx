@@ -1,5 +1,4 @@
-import { createBrowserRouter, Link as RouterLink, RouterProvider } from "react-router-dom";
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { createBrowserRouter, Link, RouterProvider } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import Layout from "./common/Layout";
 import Hero from "./pages/Hero";
@@ -14,30 +13,27 @@ import Signout from "./pages/auth/Signout";
 import PublicRoutes from "./utils/PublicRoutes";
 import RoleRoute from "./utils/RoleRoute";
 import Frameworks from "./pages/Frameworks";
+import { btnPrimary } from "./components/ui";
 
 const NotFound = () => (
-  <Box
-    sx={{
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-      minHeight: "calc(100vh - 128px)",
-      p: 3,
-    }}
-  >
-    <Stack spacing={2} alignItems="center" textAlign="center">
-      <Typography variant="h3" fontWeight={700} color="text.secondary">
-        404
-      </Typography>
-      <Typography variant="h6">Page not found</Typography>
-      <Typography variant="body2" color="text.secondary">
-        The page you are looking for does not exist or has been moved.
-      </Typography>
-      <Button component={RouterLink} to="/" variant="contained">
-        Back to home
-      </Button>
-    </Stack>
-  </Box>
+  <div className="flex min-h-[65vh] items-center justify-center px-4 py-16">
+    <div className="max-w-md text-center">
+      <p className="text-sm font-semibold tracking-widest text-indigo-600 uppercase dark:text-indigo-400">
+        404 Error
+      </p>
+      <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+        Page not found
+      </h2>
+      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+        The page you are looking for does not exist or may have been moved.
+      </p>
+      <div className="mt-6">
+        <Link to="/" className={btnPrimary}>
+          Back to home
+        </Link>
+      </div>
+    </div>
+  </div>
 );
 
 const App = () => {
@@ -51,61 +47,59 @@ const App = () => {
           children: [
             {
               path: "/",
-              element: <Hero/>
+              element: <Hero />,
             },
             {
               path: "/signin",
-              element: <Signin />
+              element: <Signin />,
             },
             {
               path: "/signup",
-              element: <Signup />
+              element: <Signup />,
             },
-          ]
+          ],
         },
-
         {
           element: <ProtectedRoutes />,
           children: [
             {
               path: "/dashboard",
-              element: <Dashboard />
+              element: <Dashboard />,
             },
             {
               element: <RoleRoute role="user" />,
-              children: [{ path: "/organization", element: <Organization /> }]
+              children: [{ path: "/organization", element: <Organization /> }],
             },
             {
               element: <RoleRoute role="admin" />,
-              children: [{ path: "/frameworks", element: <Frameworks /> }]
+              children: [{ path: "/frameworks", element: <Frameworks /> }],
             },
             {
               path: "/products",
-              element: <Products />
+              element: <Products />,
             },
             {
               path: "/reports",
-              element: <Reports />
+              element: <Reports />,
             },
             {
               path: "/sign-out",
-              element: <Signout />
-            }
-          ]
+              element: <Signout />,
+            },
+          ],
         },
         {
           path: "*",
-          element: <NotFound />
-        }
-      ]
+          element: <NotFound />,
+        },
+      ],
     },
   ]);
+
   return (
-    <>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-    </>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   );
 };
 

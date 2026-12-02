@@ -1,5 +1,5 @@
 // Maps backend enum values (including backend typos like "diagonistic",
-// "complaint", "non_complaint") to clean display labels and MUI colors.
+// "complaint", "non_complaint") to clean display labels and Tailwind badge tones.
 
 export const PRODUCT_TYPES = [
   { value: "drug", label: "Drug" },
@@ -17,7 +17,7 @@ export const RISK_CATEGORIES = [
   { value: "critical", label: "Critical" },
 ];
 
-export const RISK_COLORS = {
+export const RISK_TONES = {
   low: "success",
   medium: "warning",
   high: "error",
@@ -25,10 +25,10 @@ export const RISK_COLORS = {
 };
 
 export const COMPLIANCE_STATUS = {
-  draft: { label: "Draft", color: "default" },
-  under_review: { label: "Under review", color: "warning" },
-  complaint: { label: "Compliant", color: "success" },
-  non_complaint: { label: "Non-compliant", color: "error" },
+  draft: { label: "Draft", tone: "neutral" },
+  under_review: { label: "Under review", tone: "warning" },
+  complaint: { label: "Compliant", tone: "success" },
+  non_complaint: { label: "Non-compliant", tone: "error" },
 };
 
 const PRODUCT_TYPE_MAP = Object.fromEntries(
@@ -57,7 +57,7 @@ export const getStatusMeta = (status) => {
   return (
     COMPLIANCE_STATUS[key] || {
       label: key.replace(/_/g, " ").replace(/^\w/, (ch) => ch.toUpperCase()),
-      color: "default",
+      tone: "neutral",
     }
   );
 };

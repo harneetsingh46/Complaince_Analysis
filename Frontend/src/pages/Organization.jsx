@@ -1,10 +1,26 @@
-import { useEffect, useState } from "react";
-import {
-  Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Dialog, DialogActions,
-  DialogContent, DialogTitle, Divider, Link, Stack, TextField, Typography,
-} from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
+import { useEffect, useMemo, useState } from "react";
 import { createCompany, getCompanies, errMsg } from "../ApiClient/api";
+import {
+  BuildingIcon,
+  ExternalLinkIcon,
+  MailIcon,
+  MapPinIcon,
+  PhoneIcon,
+  PlusIcon,
+  SearchIcon,
+} from "../components/Icons";
+import {
+  Alert,
+  Badge,
+  EmptyState,
+  Modal,
+  PageLoader,
+  Spinner,
+  btnPrimary,
+  btnSecondary,
+  inputClass,
+  labelClass,
+} from "../components/ui";
 
 const empty = {
   legalName: "", dbaName: "", phoneNumber: "", website: "",
@@ -29,6 +45,7 @@ const Organization = () => {
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState("");
   const [formError, setFormError] = useState("");
+  const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(empty);
   const [saving, setSaving] = useState(false);
@@ -61,6 +78,16 @@ const Organization = () => {
     };
   }, []);
 
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return companies;
+    return companies.filter((c) =>
+      [c.dbaName, c.legalName, c.address?.city, c.address?.country, c.primaryContact?.name]
+        .filter(Boolean)
+        .some((val) => val.toLowerCase().includes(q)),
+    );
+  }, [companies, query]);
+
   const handleOpen = () => {
     setFormError("");
     setOpen(true);
@@ -90,41 +117,80 @@ const Organization = () => {
     }
   };
 
-  const field = (label, key, group, props = {}) => (
-    <TextField
-      label={label} size="small" fullWidth
-      value={group ? form[group][key] : form[key]}
-      onChange={(e) => set(key, e.target.value, group)}
-      {...props}
-    />
-  );
+  const renderField = (label, key, group, props = {}) => {
+    const id = `org-${group || "root"}-${key}`;
+    return (
+      <div>
+        <label htmlFor={id} className={labelClass}>
+          {label}
+          {props.required && <span className="ml-0.5 text-rose-500">*</span>}
+        </label>
+        <input
+          id={id}
+          value={group ? form[group][key] : form[key]}
+          onChange={(e) => set(key, e.target.value, group)}
+          className={inputClass}
+          {...props}
+        />
+      </div>
+    );
+  };
 
   return (
-    <Box sx={{ p: { xs: 2, sm: 3 } }}>
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        flexWrap="wrap"
-        gap={1.5}
-        mb={2.5}
-      >
-        <Typography variant="h5" fontWeight={600}>Organizations</Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={handleOpen}>
-          Add organization
-        </Button>
-      </Stack>
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Organizations
+          </h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Manage registered legal entities, contacts, and regulatory identifiers.
+          </p>
+        </div>
+        <button type="button" onClick={handleOpen} className={btnPrimary}>
+          <PlusIcon className="h-4 w-4" />
+          <span>Add organization</span>
+        </button>
+      </div>
 
-      {pageError && <Alert severity="error" sx={{ mb: 2 }}>{pageError}</Alert>}
+      {pageError && <Alert variant="error">{pageError}</Alert>}
+
+      {companies.length > 0 && (
+        <div className="relative max-w-sm">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search organizations..."
+            className={`${inputClass} pl-10`}
+          />
+        </div>
+      )}
+
       {loading ? (
-        <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-          <CircularProgress />
-        </Box>
+        <PageLoader label="Loading organizations..." />
       ) : companies.length === 0 ? (
-        <Typography color="text.secondary">No organizations yet. Add your first one.</Typography>
+        <EmptyState
+          icon={<BuildingIcon className="h-6 w-6" />}
+          title="No organizations yet"
+          description="Register your first company to start cataloging products and tracking regulatory compliance."
+          action={
+            <button type="button" onClick={handleOpen} className={btnPrimary}>
+              <PlusIcon className="h-4 w-4" />
+              <span>Add organization</span>
+            </button>
+          }
+        />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={<SearchIcon className="h-6 w-6" />}
+          title="No matching organizations"
+          description="Try adjusting your search query."
+        />
       ) : (
-        <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
-          {companies.map((c) => {
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((c) => {
             const location = [c.address?.city, c.address?.state, c.address?.country].filter(Boolean).join(", ");
             const contact = [c.primaryContact?.name, c.primaryContact?.email].filter(Boolean).join(" · ");
             const identifiers = Object.entries(IDENTIFIER_LABELS)
@@ -132,87 +198,139 @@ const Organization = () => {
               .filter(([, val]) => Boolean(val));
 
             return (
-              <Card key={c._id} variant="outlined" sx={{ height: "100%" }}>
-                <CardContent>
-                  <Typography variant="h6" fontWeight={600}>{c.dbaName}</Typography>
-                  <Typography variant="body2" color="text.secondary">{c.legalName}</Typography>
-                  <Stack spacing={0.5} mt={1.5}>
-                    {location && <Typography variant="body2">{location}</Typography>}
-                    {contact && <Typography variant="body2">{contact}</Typography>}
-                    {c.phoneNumber && <Typography variant="body2">{c.phoneNumber}</Typography>}
-                    {c.website && (
-                      <Link
+              <div
+                key={c._id}
+                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-indigo-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800/80"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
+                    <BuildingIcon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="truncate text-base font-semibold text-slate-900 dark:text-white">
+                      {c.dbaName}
+                    </h3>
+                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                      {c.legalName}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                  {location && (
+                    <div className="flex items-start gap-2">
+                      <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                      <span>{location}</span>
+                    </div>
+                  )}
+                  {contact && (
+                    <div className="flex items-start gap-2">
+                      <MailIcon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                      <span className="break-words">{contact}</span>
+                    </div>
+                  )}
+                  {c.phoneNumber && (
+                    <div className="flex items-center gap-2">
+                      <PhoneIcon className="h-4 w-4 shrink-0 text-slate-400" />
+                      <span>{c.phoneNumber}</span>
+                    </div>
+                  )}
+                  {c.website && (
+                    <div className="flex items-center gap-2">
+                      <ExternalLinkIcon className="h-4 w-4 shrink-0 text-indigo-500" />
+                      <a
                         href={normalizeUrl(c.website)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        variant="body2"
-                        underline="hover"
-                        sx={{ wordBreak: "break-all" }}
+                        className="truncate text-indigo-600 hover:underline dark:text-indigo-400"
                       >
                         {c.website}
-                      </Link>
-                    )}
-                  </Stack>
-                  {identifiers.length > 0 && (
-                    <Stack direction="row" spacing={0.75} mt={1.5} flexWrap="wrap" useFlexGap>
-                      {identifiers.map(([label, val]) => (
-                        <Chip key={label} size="small" variant="outlined" label={`${label}: ${val}`} />
-                      ))}
-                    </Stack>
+                      </a>
+                    </div>
                   )}
-                </CardContent>
-              </Card>
+                </div>
+
+                {identifiers.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3.5 dark:border-slate-800">
+                    {identifiers.map(([label, val]) => (
+                      <Badge key={label} tone="neutral">
+                        {label}: {val}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
             );
           })}
-        </Box>
+        </div>
       )}
 
-      <Dialog open={open} onClose={handleClose} fullWidth maxWidth="md">
-        <form onSubmit={submit}>
-          <DialogTitle>Add organization</DialogTitle>
-          <DialogContent>
-            <Stack spacing={2} mt={1}>
-              {formError && <Alert severity="error">{formError}</Alert>}
-              <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
-                {field("Legal name", "legalName", null, { required: true })}
-                {field("DBA name", "dbaName", null, { required: true })}
-                {field("Phone", "phoneNumber", null, { required: true, type: "tel" })}
-                {field("Website", "website", null, { required: true, placeholder: "https://example.com" })}
-              </Box>
-              <Divider />
-              <Typography variant="subtitle2">Address</Typography>
-              <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
-                {field("Street", "street", "address")}
-                {field("City", "city", "address")}
-                {field("State", "state", "address")}
-                {field("ZIP", "zip", "address")}
-                {field("Country", "country", "address")}
-              </Box>
-              <Divider />
-              <Typography variant="subtitle2">Primary contact</Typography>
-              <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
-                {field("Name", "name", "primaryContact")}
-                {field("Email", "email", "primaryContact", { type: "email" })}
-              </Box>
-              <Divider />
-              <Typography variant="subtitle2">Identifiers (optional)</Typography>
-              <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr 1fr" } }}>
-                {field("CIN", "cin", "identifiers")}
-                {field("GSTIN", "gstin", "identifiers")}
-                {field("PAN", "pan", "identifiers")}
-                {field("CDSCO", "cdsco", "identifiers")}
-                {field("FDA FEI", "fdafei", "identifiers")}
-                {field("D-U-N-S", "dunNumber", "identifiers")}
-              </Box>
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose}>Cancel</Button>
-            <Button type="submit" variant="contained" disabled={saving}>{saving ? "Saving..." : "Create"}</Button>
-          </DialogActions>
+      <Modal
+        open={open}
+        onClose={handleClose}
+        title="Add organization"
+        subtitle="Enter company details, contact info, and optional regulatory identifiers."
+        footer={
+          <>
+            <button type="button" onClick={handleClose} className={btnSecondary}>
+              Cancel
+            </button>
+            <button type="submit" form="org-form" disabled={saving} className={btnPrimary}>
+              {saving && <Spinner size="sm" className="border-white border-t-transparent" />}
+              <span>{saving ? "Saving..." : "Create organization"}</span>
+            </button>
+          </>
+        }
+      >
+        <form id="org-form" onSubmit={submit} className="space-y-6">
+          {formError && <Alert variant="error">{formError}</Alert>}
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {renderField("Legal name", "legalName", null, { required: true, placeholder: "Acme Healthcare Pvt. Ltd." })}
+            {renderField("DBA name", "dbaName", null, { required: true, placeholder: "Acme Health" })}
+            {renderField("Phone", "phoneNumber", null, { required: true, type: "tel", placeholder: "+1 (555) 000-0000" })}
+            {renderField("Website", "website", null, { required: true, placeholder: "https://example.com" })}
+          </div>
+
+          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+            <h3 className="mb-3 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+              Address
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {renderField("Street", "street", "address")}
+              {renderField("City", "city", "address")}
+              {renderField("State", "state", "address")}
+              {renderField("ZIP / Postal code", "zip", "address")}
+              {renderField("Country", "country", "address")}
+            </div>
+          </div>
+
+          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+            <h3 className="mb-3 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+              Primary contact
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {renderField("Name", "name", "primaryContact")}
+              {renderField("Email", "email", "primaryContact", { type: "email" })}
+            </div>
+          </div>
+
+          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+            <h3 className="mb-3 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+              Identifiers (optional)
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {renderField("CIN", "cin", "identifiers")}
+              {renderField("GSTIN", "gstin", "identifiers")}
+              {renderField("PAN", "pan", "identifiers")}
+              {renderField("CDSCO", "cdsco", "identifiers")}
+              {renderField("FDA FEI", "fdafei", "identifiers")}
+              {renderField("D-U-N-S", "dunNumber", "identifiers")}
+            </div>
+          </div>
         </form>
-      </Dialog>
-    </Box>
+      </Modal>
+    </div>
   );
 };
 

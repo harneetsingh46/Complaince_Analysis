@@ -1,14 +1,25 @@
-import { useEffect, useState } from "react";
-import {
-  Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Checkbox, Chip,
-  CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Divider, FormControlLabel,
-  IconButton, ListItemText, MenuItem, Stack, TextField, Typography,
-} from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import DeleteIcon from "@mui/icons-material/Delete";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { useEffect, useMemo, useState } from "react";
 import { createFramework, getFrameworks, errMsg } from "../ApiClient/api";
-import { RISK_COLORS, formatRiskLevel } from "../utils/complianceLabels";
+import { RISK_TONES, formatRiskLevel } from "../utils/complianceLabels";
+import {
+  ChevronDownIcon,
+  PlusIcon,
+  ScaleIcon,
+  SearchIcon,
+  TrashIcon,
+} from "../components/Icons";
+import {
+  Alert,
+  Badge,
+  EmptyState,
+  Modal,
+  PageLoader,
+  Spinner,
+  btnPrimary,
+  btnSecondary,
+  inputClass,
+  labelClass,
+} from "../components/ui";
 
 const emptyControl = {
   controlId: "", title: "", description: "", requirementText: "", mandatory: true, riskLevel: "medium", tags: "",
@@ -38,6 +49,8 @@ const Frameworks = () => {
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState("");
   const [formError, setFormError] = useState("");
+  const [query, setQuery] = useState("");
+  const [expandedId, setExpandedId] = useState(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [controls, setControls] = useState([{ ...emptyControl }]);
@@ -71,6 +84,16 @@ const Frameworks = () => {
     };
   }, []);
 
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((f) =>
+      [f.name, f.shortCode, f.authority, f.country, f.industry]
+        .filter(Boolean)
+        .some((val) => val.toLowerCase().includes(q)),
+    );
+  }, [items, query]);
+
   const handleOpen = () => {
     setFormError("");
     setOpen(true);
@@ -81,11 +104,14 @@ const Frameworks = () => {
     setOpen(false);
   };
 
-  const set = (k) => (e) => {
-    const val = e.target.value;
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const toggleAppliesTo = (value) => {
     setForm((f) => ({
       ...f,
-      [k]: k === "appliesTo" ? (typeof val === "string" ? val.split(",") : val) : val,
+      appliesTo: f.appliesTo.includes(value)
+        ? f.appliesTo.filter((item) => item !== value)
+        : [...f.appliesTo, value],
     }));
   };
 
@@ -95,7 +121,7 @@ const Frameworks = () => {
   const submit = async (e) => {
     e.preventDefault();
     if (form.appliesTo.length === 0) {
-      setFormError("Please select at least one option for \"Applies to\".");
+      setFormError('Please select at least one option for "Applies to".');
       return;
     }
     setSaving(true);
@@ -121,31 +147,61 @@ const Frameworks = () => {
   };
 
   return (
-    <Box sx={{ p: { xs: 2, sm: 3 } }}>
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        flexWrap="wrap"
-        gap={1.5}
-        mb={2.5}
-      >
-        <Typography variant="h5" fontWeight={600}>Compliance frameworks</Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={handleOpen}>
-          Add framework
-        </Button>
-      </Stack>
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Compliance frameworks
+          </h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Define regulatory standards, jurisdictions, and control requirements.
+          </p>
+        </div>
+        <button type="button" onClick={handleOpen} className={btnPrimary}>
+          <PlusIcon className="h-4 w-4" />
+          <span>Add framework</span>
+        </button>
+      </div>
 
-      {pageError && <Alert severity="error" sx={{ mb: 2 }}>{pageError}</Alert>}
+      {pageError && <Alert variant="error">{pageError}</Alert>}
+
+      {items.length > 0 && (
+        <div className="relative max-w-sm">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search frameworks..."
+            className={`${inputClass} pl-10`}
+          />
+        </div>
+      )}
+
       {loading ? (
-        <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-          <CircularProgress />
-        </Box>
+        <PageLoader label="Loading frameworks..." />
       ) : items.length === 0 ? (
-        <Typography color="text.secondary">No frameworks yet.</Typography>
+        <EmptyState
+          icon={<ScaleIcon className="h-6 w-6" />}
+          title="No frameworks yet"
+          description="Create your first compliance framework and define its mandatory controls."
+          action={
+            <button type="button" onClick={handleOpen} className={btnPrimary}>
+              <PlusIcon className="h-4 w-4" />
+              <span>Add framework</span>
+            </button>
+          }
+        />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={<SearchIcon className="h-6 w-6" />}
+          title="No matching frameworks"
+          description="Try a different keyword."
+        />
       ) : (
-        <Stack spacing={1.5}>
-          {items.map((f) => {
+        <div className="space-y-3">
+          {filtered.map((f) => {
+            const isExpanded = expandedId === f._id;
             const controlCount = f.controls?.length || 0;
             const summaryMeta = [
               f.authority,
@@ -162,143 +218,263 @@ const Frameworks = () => {
               .join(" · ");
 
             return (
-              <Accordion
+              <div
                 key={f._id}
-                variant="outlined"
-                disableGutters
-                sx={{ "&::before": { display: "none" }, borderRadius: 1 }}
+                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition dark:border-slate-800 dark:bg-slate-900"
               >
-                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                  <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" useFlexGap>
-                    <Typography fontWeight={600}>{f.name}</Typography>
-                    <Chip size="small" label={f.shortCode} />
-                    <Chip size="small" variant="outlined" label={`v${f.version}`} />
-                    <Typography variant="body2" color="text.secondary">{summaryMeta}</Typography>
-                  </Stack>
-                </AccordionSummary>
-                <AccordionDetails>
-                  {f.description && <Typography variant="body2" mb={1}>{f.description}</Typography>}
-                  {detailMeta && (
-                    <Typography variant="caption" color="text.secondary" display="block">
-                      {detailMeta}
-                    </Typography>
-                  )}
-                  <Stack spacing={1} mt={2}>
-                    {f.controls?.map((c) => (
-                      <Box key={c._id || c.controlId} sx={{ p: 1.5, border: 1, borderColor: "divider", borderRadius: 1 }}>
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap mb={0.5}>
-                          <Typography variant="subtitle2">{c.controlId} — {c.title}</Typography>
-                          {c.riskLevel && (
-                            <Chip
-                              size="small"
-                              color={RISK_COLORS[c.riskLevel] || "default"}
-                              label={formatRiskLevel(c.riskLevel)}
-                            />
-                          )}
-                          {c.mandatory && <Chip size="small" variant="outlined" label="Mandatory" />}
-                        </Stack>
-                        {(c.requirementText || c.description) && (
-                          <Typography variant="body2" color="text.secondary">
-                            {c.requirementText || c.description}
-                          </Typography>
-                        )}
-                      </Box>
-                    ))}
-                  </Stack>
-                </AccordionDetails>
-              </Accordion>
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={() => setExpandedId(isExpanded ? null : f._id)}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                >
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="text-base font-semibold text-slate-900 dark:text-white">
+                      {f.name}
+                    </span>
+                    <Badge tone="primary">{f.shortCode}</Badge>
+                    <Badge tone="neutral">v{f.version}</Badge>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                      {summaryMeta}
+                    </span>
+                  </div>
+                  <ChevronDownIcon
+                    className={`h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 ${
+                      isExpanded ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {isExpanded && (
+                  <div className="border-t border-slate-200 px-5 py-4 dark:border-slate-800">
+                    {f.description && (
+                      <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        {f.description}
+                      </p>
+                    )}
+                    {detailMeta && (
+                      <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                        {detailMeta}
+                      </p>
+                    )}
+
+                    {f.controls?.length > 0 && (
+                      <div className="mt-4 space-y-2.5">
+                        {f.controls.map((c) => (
+                          <div
+                            key={c._id || c.controlId}
+                            className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40"
+                          >
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                                {c.controlId} — {c.title}
+                              </span>
+                              {c.riskLevel && (
+                                <Badge tone={RISK_TONES[c.riskLevel] || "neutral"}>
+                                  {formatRiskLevel(c.riskLevel)}
+                                </Badge>
+                              )}
+                              {c.mandatory && <Badge tone="neutral">Mandatory</Badge>}
+                            </div>
+                            {(c.requirementText || c.description) && (
+                              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+                                {c.requirementText || c.description}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             );
           })}
-        </Stack>
+        </div>
       )}
 
-      <Dialog open={open} onClose={handleClose} fullWidth maxWidth="md">
-        <form onSubmit={submit}>
-          <DialogTitle>Add framework</DialogTitle>
-          <DialogContent>
-            <Stack spacing={2} mt={1}>
-              {formError && <Alert severity="error">{formError}</Alert>}
-              <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
-                <TextField label="Name" size="small" required value={form.name} onChange={set("name")} />
-                <TextField label="Short code" size="small" required value={form.shortCode} onChange={set("shortCode")} />
-                <TextField label="Authority" size="small" required value={form.authority} onChange={set("authority")} />
-                <TextField label="Country" size="small" required value={form.country} onChange={set("country")} />
-                <TextField label="Version" size="small" required value={form.version} onChange={set("version")} />
-                <TextField label="Industry" size="small" required value={form.industry} onChange={set("industry")} />
-                <TextField
-                  select
-                  label="Applies to"
-                  size="small"
-                  required
-                  value={form.appliesTo}
-                  onChange={set("appliesTo")}
-                  slotProps={{
-                    select: {
-                      multiple: true,
-                      renderValue: (selected) => formatAppliesTo(selected),
-                    },
-                  }}
-                >
-                  {APPLIES_TO_OPTIONS.map((o) => (
-                    <MenuItem key={o.value} value={o.value}>
-                      <Checkbox checked={form.appliesTo.includes(o.value)} />
-                      <ListItemText primary={o.label} />
-                    </MenuItem>
-                  ))}
-                </TextField>
-              </Box>
-              <TextField label="Description" size="small" required multiline minRows={2} value={form.description} onChange={set("description")} />
+      <Modal
+        open={open}
+        onClose={handleClose}
+        title="Add framework"
+        subtitle="Define framework metadata and one or more compliance controls."
+        footer={
+          <>
+            <button type="button" onClick={handleClose} className={btnSecondary}>
+              Cancel
+            </button>
+            <button type="submit" form="framework-form" disabled={saving} className={btnPrimary}>
+              {saving && <Spinner size="sm" className="border-white border-t-transparent" />}
+              <span>{saving ? "Saving..." : "Create framework"}</span>
+            </button>
+          </>
+        }
+      >
+        <form id="framework-form" onSubmit={submit} className="space-y-5">
+          {formError && <Alert variant="error">{formError}</Alert>}
 
-              <Divider />
-              <Stack direction="row" justifyContent="space-between" alignItems="center">
-                <Typography variant="subtitle2">Controls</Typography>
-                <Button size="small" onClick={() => setControls((c) => [...c, { ...emptyControl }])}>
-                  Add control
-                </Button>
-              </Stack>
-              {controls.map((c, i) => (
-                <Box key={i} sx={{ p: 1.5, border: 1, borderColor: "divider", borderRadius: 1 }}>
-                  <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", sm: "1fr 2fr 1fr" } }}>
-                    <TextField label="Control ID" size="small" required value={c.controlId} onChange={(e) => setControl(i, "controlId", e.target.value)} />
-                    <TextField label="Title" size="small" required value={c.title} onChange={(e) => setControl(i, "title", e.target.value)} />
-                    <TextField select label="Risk" size="small" value={c.riskLevel} onChange={(e) => setControl(i, "riskLevel", e.target.value)}>
-                      {FRAMEWORK_RISKS.map((r) => <MenuItem key={r.value} value={r.value}>{r.label}</MenuItem>)}
-                    </TextField>
-                  </Box>
-                  <TextField label="Requirement text" size="small" fullWidth multiline minRows={2} sx={{ mt: 1.5 }} value={c.requirementText} onChange={(e) => setControl(i, "requirementText", e.target.value)} />
-                  <TextField label="Description" size="small" fullWidth sx={{ mt: 1.5 }} value={c.description} onChange={(e) => setControl(i, "description", e.target.value)} />
-                  <Stack
-                    direction={{ xs: "column", sm: "row" }}
-                    alignItems={{ xs: "stretch", sm: "center" }}
-                    spacing={1.5}
-                    mt={1.5}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="fw-name" className={labelClass}>
+                Name<span className="ml-0.5 text-rose-500">*</span>
+              </label>
+              <input id="fw-name" required value={form.name} onChange={set("name")} className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="fw-code" className={labelClass}>
+                Short code<span className="ml-0.5 text-rose-500">*</span>
+              </label>
+              <input id="fw-code" required value={form.shortCode} onChange={set("shortCode")} placeholder="ISO-13485" className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="fw-authority" className={labelClass}>
+                Authority<span className="ml-0.5 text-rose-500">*</span>
+              </label>
+              <input id="fw-authority" required value={form.authority} onChange={set("authority")} className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="fw-country" className={labelClass}>
+                Country<span className="ml-0.5 text-rose-500">*</span>
+              </label>
+              <input id="fw-country" required value={form.country} onChange={set("country")} className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="fw-version" className={labelClass}>
+                Version<span className="ml-0.5 text-rose-500">*</span>
+              </label>
+              <input id="fw-version" required value={form.version} onChange={set("version")} className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="fw-industry" className={labelClass}>
+                Industry<span className="ml-0.5 text-rose-500">*</span>
+              </label>
+              <input id="fw-industry" required value={form.industry} onChange={set("industry")} className={inputClass} />
+            </div>
+          </div>
+
+          <div>
+            <span className={labelClass}>
+              Applies to<span className="ml-0.5 text-rose-500">*</span>
+            </span>
+            <div className="flex flex-wrap gap-2.5">
+              {APPLIES_TO_OPTIONS.map((opt) => {
+                const checked = form.appliesTo.includes(opt.value);
+                return (
+                  <label
+                    key={opt.value}
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
+                      checked
+                        ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-300"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                    }`}
                   >
-                    <TextField label="Tags (comma separated)" size="small" fullWidth value={c.tags} onChange={(e) => setControl(i, "tags", e.target.value)} />
-                    <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-                      <FormControlLabel
-                        label="Mandatory"
-                        control={<Checkbox checked={c.mandatory} onChange={(e) => setControl(i, "mandatory", e.target.checked)} />}
-                      />
-                      <IconButton
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleAppliesTo(opt.value)}
+                      className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="fw-desc" className={labelClass}>
+              Description<span className="ml-0.5 text-rose-500">*</span>
+            </label>
+            <textarea id="fw-desc" rows={3} required value={form.description} onChange={set("description")} className={inputClass} />
+          </div>
+
+          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                Controls
+              </h3>
+              <button
+                type="button"
+                onClick={() => setControls((c) => [...c, { ...emptyControl }])}
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/60"
+              >
+                <PlusIcon className="h-3.5 w-3.5" />
+                <span>Add control</span>
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {controls.map((c, i) => (
+                <div
+                  key={i}
+                  className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40"
+                >
+                  <div className="grid gap-3 sm:grid-cols-[1fr_2fr_1fr]">
+                    <div>
+                      <label className={labelClass}>
+                        Control ID<span className="ml-0.5 text-rose-500">*</span>
+                      </label>
+                      <input required value={c.controlId} onChange={(e) => setControl(i, "controlId", e.target.value)} placeholder="CTRL-01" className={inputClass} />
+                    </div>
+                    <div>
+                      <label className={labelClass}>
+                        Title<span className="ml-0.5 text-rose-500">*</span>
+                      </label>
+                      <input required value={c.title} onChange={(e) => setControl(i, "title", e.target.value)} className={inputClass} />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Risk</label>
+                      <select value={c.riskLevel} onChange={(e) => setControl(i, "riskLevel", e.target.value)} className={inputClass}>
+                        {FRAMEWORK_RISKS.map((r) => (
+                          <option key={r.value} value={r.value}>{r.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Requirement text</label>
+                    <textarea rows={2} value={c.requirementText} onChange={(e) => setControl(i, "requirementText", e.target.value)} className={inputClass} />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Description</label>
+                    <input value={c.description} onChange={(e) => setControl(i, "description", e.target.value)} className={inputClass} />
+                  </div>
+
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <div className="flex-1">
+                      <label className={labelClass}>Tags (comma separated)</label>
+                      <input value={c.tags} onChange={(e) => setControl(i, "tags", e.target.value)} placeholder="security, audit" className={inputClass} />
+                    </div>
+                    <div className="flex items-center justify-between gap-3 sm:pb-1">
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                        <input
+                          type="checkbox"
+                          checked={c.mandatory}
+                          onChange={(e) => setControl(i, "mandatory", e.target.checked)}
+                          className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        />
+                        <span>Mandatory</span>
+                      </label>
+                      <button
+                        type="button"
                         aria-label="Remove control"
                         disabled={controls.length === 1}
                         onClick={() => setControls((x) => x.filter((_, idx) => idx !== i))}
+                        className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
                       >
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
-                    </Stack>
-                  </Stack>
-                </Box>
+                        <TrashIcon className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
               ))}
-            </Stack>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={handleClose}>Cancel</Button>
-            <Button type="submit" variant="contained" disabled={saving}>{saving ? "Saving..." : "Create"}</Button>
-          </DialogActions>
+            </div>
+          </div>
         </form>
-      </Dialog>
-    </Box>
+      </Modal>
+    </div>
   );
 };
 

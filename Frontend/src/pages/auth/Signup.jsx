@@ -1,11 +1,8 @@
 import { useState } from "react";
-import { useNavigate, Link as RouterLink } from "react-router-dom";
-import {
-  Alert, Box, Button, Card, CardContent, IconButton, InputAdornment, Link, MenuItem, Stack, TextField, Typography,
-} from "@mui/material";
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import { Link, useNavigate } from "react-router-dom";
 import apiClient from "../../ApiClient/interceptor";
+import { EyeIcon, EyeOffIcon, ShieldCheckIcon } from "../../components/Icons";
+import { Alert, Spinner, btnPrimary, inputClass, labelClass } from "../../components/ui";
 
 const emptyForm = { username: "", email: "", password: "", role: "user" };
 
@@ -41,104 +38,120 @@ const Signup = () => {
   };
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        minHeight: "calc(100vh - 128px)",
-        p: 2,
-      }}
-    >
-      <Card variant="outlined" sx={{ width: "100%", maxWidth: 420 }}>
-        <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
-          <Stack component="form" spacing={2.5} onSubmit={handleSubmit}>
-            <Box>
-              <Typography variant="h5" fontWeight={600}>
-                Create account
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Sign up to start managing compliance.
-              </Typography>
-            </Box>
+    <div className="flex min-h-[calc(100vh-8.5rem)] items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-6">
+          <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
+            <ShieldCheckIcon className="h-6 w-6" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Create account
+          </h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Sign up to start managing compliance.
+          </p>
+        </div>
 
-            {error && <Alert severity="error">{error}</Alert>}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && <Alert variant="error">{error}</Alert>}
 
-            <TextField
-              label="Username"
+          <div>
+            <label htmlFor="signup-username" className={labelClass}>
+              Username
+            </label>
+            <input
+              id="signup-username"
               name="username"
               value={signupData.username}
               onChange={handleChange}
               required
-              fullWidth
               autoComplete="username"
               autoFocus
+              placeholder="Jane Doe"
+              className={inputClass}
             />
-            <TextField
-              label="Email"
+          </div>
+
+          <div>
+            <label htmlFor="signup-email" className={labelClass}>
+              Email address
+            </label>
+            <input
+              id="signup-email"
               type="email"
               name="email"
               value={signupData.email}
               onChange={handleChange}
               required
-              fullWidth
               autoComplete="email"
+              placeholder="you@company.com"
+              className={inputClass}
             />
-            <TextField
-              label="Password"
-              type={showPassword ? "text" : "password"}
-              name="password"
-              value={signupData.password}
-              onChange={handleChange}
-              required
-              fullWidth
-              autoComplete="new-password"
-              slotProps={{
-                htmlInput: { minLength: 6 },
-                input: {
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        aria-label={showPassword ? "Hide password" : "Show password"}
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        edge="end"
-                        size="small"
-                      >
-                        {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                },
-              }}
-              helperText="At least 6 characters"
-            />
-            {/* Dev only: remove before deploying (backend should not trust role from the client) */}
-            <TextField
-              select
-              label="Role"
+          </div>
+
+          <div>
+            <label htmlFor="signup-password" className={labelClass}>
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="signup-password"
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={signupData.password}
+                onChange={handleChange}
+                required
+                minLength={6}
+                autoComplete="new-password"
+                placeholder="At least 6 characters"
+                className={`${inputClass} pr-10`}
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">At least 6 characters</p>
+          </div>
+
+          {/* Dev only: remove before deploying (backend should not trust role from the client) */}
+          <div>
+            <label htmlFor="signup-role" className={labelClass}>
+              Role
+            </label>
+            <select
+              id="signup-role"
               name="role"
               value={signupData.role}
               onChange={handleChange}
-              fullWidth
+              className={inputClass}
             >
-              <MenuItem value="user">User (organization)</MenuItem>
-              <MenuItem value="admin">Admin</MenuItem>
-            </TextField>
+              <option value="user">User (organization)</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
 
-            <Button type="submit" variant="contained" size="large" disabled={loading} fullWidth>
-              {loading ? "Creating account..." : "Sign up"}
-            </Button>
+          <button type="submit" disabled={loading} className={`${btnPrimary} w-full py-2.5`}>
+            {loading && <Spinner size="sm" className="border-white border-t-transparent" />}
+            <span>{loading ? "Creating account..." : "Sign up"}</span>
+          </button>
 
-            <Typography variant="body2" align="center">
-              Already have an account?{" "}
-              <Link component={RouterLink} to="/signin" underline="hover">
-                Sign in
-              </Link>
-            </Typography>
-          </Stack>
-        </CardContent>
-      </Card>
-    </Box>
+          <p className="pt-2 text-center text-sm text-slate-500 dark:text-slate-400">
+            Already have an account?{" "}
+            <Link
+              to="/signin"
+              className="font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+            >
+              Sign in
+            </Link>
+          </p>
+        </form>
+      </div>
+    </div>
   );
 };
 
