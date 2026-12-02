@@ -1,14 +1,18 @@
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
+import {
+  Alert, Box, Button, Card, CardContent, IconButton, InputAdornment, Link, MenuItem, Stack, TextField, Typography,
+} from "@mui/material";
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import apiClient from "../../ApiClient/interceptor";
+
+const emptyForm = { username: "", email: "", password: "", role: "user" };
 
 const Signup = () => {
   const navigate = useNavigate();
-  const [signupData, setSignupData] = useState({
-    username: "",
-    email: "",
-    password: "",
-  });
+  const [signupData, setSignupData] = useState(emptyForm);
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -17,25 +21,19 @@ const Signup = () => {
     if (error) setError("");
   };
 
-  const register = async (data) => {
-    const response = await apiClient.post("/auth/register", data);
-    return response.data.data;
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError("");
-
     try {
-      await register(signupData);
-      setSignupData({ username: "", email: "", password: "" });
-      navigate("/signin");
+      await apiClient.post("/auth/register", signupData);
+      setSignupData(emptyForm);
+      navigate("/signin", { state: { registered: true } });
     } catch (err) {
       setError(
         err?.response?.data?.message ||
           err.message ||
-          "Failed to sign up. Please try again."
+          "Failed to sign up. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -43,69 +41,104 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-[90vh] flex items-center justify-center bg-gray-100 px-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm bg-white p-8 rounded-lg shadow-md"
-      >
-        <h2 className="text-2xl text-black font-bold text-center mb-6">Sign Up</h2>
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        minHeight: "calc(100vh - 128px)",
+        p: 2,
+      }}
+    >
+      <Card variant="outlined" sx={{ width: "100%", maxWidth: 420 }}>
+        <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
+          <Stack component="form" spacing={2.5} onSubmit={handleSubmit}>
+            <Box>
+              <Typography variant="h5" fontWeight={600}>
+                Create account
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Sign up to start managing compliance.
+              </Typography>
+            </Box>
 
-        {error && (
-          <p className="mb-4 text-sm text-red-600 bg-red-50 p-2 rounded">
-            {error}
-          </p>
-        )}
+            {error && <Alert severity="error">{error}</Alert>}
 
-        <label className="block text-black mb-1 text-sm font-medium">Username</label>
-        <input
-          type="text"
-          name="username"
-          value={signupData.username}
-          onChange={handleChange}
-          required
-          placeholder="johndoe"
-          className="w-full text-black mb-4 px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+            <TextField
+              label="Username"
+              name="username"
+              value={signupData.username}
+              onChange={handleChange}
+              required
+              fullWidth
+              autoComplete="username"
+              autoFocus
+            />
+            <TextField
+              label="Email"
+              type="email"
+              name="email"
+              value={signupData.email}
+              onChange={handleChange}
+              required
+              fullWidth
+              autoComplete="email"
+            />
+            <TextField
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              value={signupData.password}
+              onChange={handleChange}
+              required
+              fullWidth
+              autoComplete="new-password"
+              slotProps={{
+                htmlInput: { minLength: 6 },
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        edge="end"
+                        size="small"
+                      >
+                        {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
+              helperText="At least 6 characters"
+            />
+            {/* Dev only: remove before deploying (backend should not trust role from the client) */}
+            <TextField
+              select
+              label="Role"
+              name="role"
+              value={signupData.role}
+              onChange={handleChange}
+              fullWidth
+            >
+              <MenuItem value="user">User (organization)</MenuItem>
+              <MenuItem value="admin">Admin</MenuItem>
+            </TextField>
 
-        <label className="block text-black mb-1 text-sm font-medium">Email</label>
-        <input
-          type="email"
-          name="email"
-          value={signupData.email}
-          onChange={handleChange}
-          required
-          placeholder="you@example.com"
-          className="w-full text-black mb-4 px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+            <Button type="submit" variant="contained" size="large" disabled={loading} fullWidth>
+              {loading ? "Creating account..." : "Sign up"}
+            </Button>
 
-        <label className="block text-black mb-1 text-sm font-medium">Password</label>
-        <input
-          type="password"
-          name="password"
-          value={signupData.password}
-          onChange={handleChange}
-          required
-          minLength={6}
-          placeholder="••••••••"
-          className="w-full text-black mb-6 px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full text-black bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-        >
-          {loading ? "Signing up..." : "Sign Up"}
-        </button>
-
-        <p className="mt-4 text-black text-sm text-center">
-          Already have an account?{" "}
-          <Link to="/signin" className="text-blue-600 hover:underline">
-            Sign in
-          </Link>
-        </p>
-      </form>
-    </div>
+            <Typography variant="body2" align="center">
+              Already have an account?{" "}
+              <Link component={RouterLink} to="/signin" underline="hover">
+                Sign in
+              </Link>
+            </Typography>
+          </Stack>
+        </CardContent>
+      </Card>
+    </Box>
   );
 };
 

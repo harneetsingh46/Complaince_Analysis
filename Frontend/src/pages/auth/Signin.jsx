@@ -1,15 +1,22 @@
-import React, { useState } from "react";
-import { useNavigate, Link as RouterLink } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { useLocation, useNavigate, Link as RouterLink } from "react-router-dom";
+import {
+  Alert, Box, Button, Card, CardContent, IconButton, InputAdornment, Link, Stack, TextField, Typography,
+} from "@mui/material";
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { useAuth } from "../../context/AuthContext";
 
 const Signin = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { signin } = useAuth();
 
   const [signinData, setSigninData] = useState({ email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const justRegistered = Boolean(location.state?.registered);
 
   const handleChange = (e) => {
     setSigninData({ ...signinData, [e.target.name]: e.target.value });
@@ -20,11 +27,9 @@ const Signin = () => {
     e.preventDefault();
     setLoading(true);
     setError("");
-
     try {
       await signin(signinData);
-      setSigninData({ email: "", password: "" });
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(
         err?.response?.data?.message ||
@@ -37,63 +42,84 @@ const Signin = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm bg-white p-8 rounded-lg shadow-md"
-      >
-        <h2 className="text-2xl text-black font-bold text-center mb-6">
-          Sign In
-        </h2>
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        minHeight: "calc(100vh - 128px)",
+        p: 2,
+      }}
+    >
+      <Card variant="outlined" sx={{ width: "100%", maxWidth: 420 }}>
+        <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
+          <Stack component="form" spacing={2.5} onSubmit={handleSubmit}>
+            <Box>
+              <Typography variant="h5" fontWeight={600}>
+                Sign in
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Welcome back. Enter your details to continue.
+              </Typography>
+            </Box>
 
-        {error && (
-          <p className="mb-4 text-sm text-red-600 bg-red-50 p-2 rounded">
-            {error}
-          </p>
-        )}
+            {justRegistered && !error && (
+              <Alert severity="success">Account created! Please sign in to continue.</Alert>
+            )}
+            {error && <Alert severity="error">{error}</Alert>}
 
-        <label className="block text-black mb-1 text-sm font-medium">
-          Email
-        </label>
-        <input
-          type="email"
-          name="email"
-          value={signinData.email}
-          onChange={handleChange}
-          required
-          placeholder="you@example.com"
-          className="w-full text-black mb-4 px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+            <TextField
+              label="Email"
+              type="email"
+              name="email"
+              value={signinData.email}
+              onChange={handleChange}
+              required
+              fullWidth
+              autoComplete="email"
+              autoFocus
+            />
+            <TextField
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              value={signinData.password}
+              onChange={handleChange}
+              required
+              fullWidth
+              autoComplete="current-password"
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        edge="end"
+                        size="small"
+                      >
+                        {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
 
-        <label className="block text-black mb-1 text-sm font-medium">
-          Password
-        </label>
-        <input
-          type="password"
-          name="password"
-          value={signinData.password}
-          onChange={handleChange}
-          required
-          placeholder="••••••••"
-          className="w-full text-black mb-6 px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+            <Button type="submit" variant="contained" size="large" disabled={loading} fullWidth>
+              {loading ? "Signing in..." : "Sign in"}
+            </Button>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full text-black bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-        >
-          {loading ? "Signing in..." : "Sign In"}
-        </button>
-
-        <p className="mt-4 text-black text-sm text-center">
-          Don't have an account?{" "}
-          <Link to ="/signup" className="text-blue-600 hover:underline">
-            Sign up
-          </Link>
-        </p>  
-      </form>
-    </div>
+            <Typography variant="body2" align="center">
+              Don&apos;t have an account?{" "}
+              <Link component={RouterLink} to="/signup" underline="hover">
+                Sign up
+              </Link>
+            </Typography>
+          </Stack>
+        </CardContent>
+      </Card>
+    </Box>
   );
 };
 

@@ -1,23 +1,30 @@
-import React from "react";
+import { Box, CircularProgress } from "@mui/material";
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuth } from "../context/AuthContext"
+import { useAuth } from "../context/AuthContext";
 
 const PublicRoutes = () => {
-    const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
 
-    if (loading) {
-        return (
-            <>
-                <h1>Loading.........</h1>
-            </>
-        );
-    }
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "calc(100vh - 128px)",
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    );
+  }
 
-    if (isAuthenticated) {
-        return <Navigate to="/dashboard" replace />;
-    }
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
-    return <Outlet />;
+  return <Outlet />;
 };
 
 export default PublicRoutes;

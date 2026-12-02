@@ -67,3 +67,16 @@ Official test card
 
 5555 5100 0008 1006
 CVV: 123 · Expiry: 12/28
+
+
+
+
+
+
+add tenant registerd 
+then property listing for tenant 
+then tenat will send request to rent a property
+
+
+
+aggeragation functions

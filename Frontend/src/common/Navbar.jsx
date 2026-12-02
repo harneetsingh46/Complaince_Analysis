@@ -1,26 +1,31 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
+import { AppBar, Button, Stack, Toolbar, Typography } from "@mui/material";
+import { Link as RouterLink } from "react-router-dom";
 
 const Navbar = () => {
   return (
-    <>
-      <nav style={{ display: 'flex', justifyContent: 'space-between'}}>
-        <div>
-          <Link to="/">
-            Complaince
-          </Link>
-        </div>
-        <div>
-          <Link to="/login">
-            Login
-          </Link>
-          <Link to="/signup">
-            Signup
-          </Link>
-        </div>
-      </nav>
-    </>
-  )
-}
+    <AppBar position="static" color="default" elevation={0} sx={{ borderBottom: 1, borderColor: "divider" }}>
+      <Toolbar sx={{ justifyContent: "space-between" }}>
+        <Typography
+          component={RouterLink}
+          to="/"
+          variant="h6"
+          fontWeight={700}
+          color="primary"
+          sx={{ textDecoration: "none" }}
+        >
+          Compliance Analysis
+        </Typography>
+        <Stack direction="row" spacing={1.5}>
+          <Button component={RouterLink} to="/signin" variant="text">
+            Sign in
+          </Button>
+          <Button component={RouterLink} to="/signup" variant="contained">
+            Sign up
+          </Button>
+        </Stack>
+      </Toolbar>
+    </AppBar>
+  );
+};
 
-export default Navbar
+export default Navbar;
