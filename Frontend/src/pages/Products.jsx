@@ -165,10 +165,10 @@ const Products = () => {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
             Products
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
             Track products, regulatory classifications, approvals, and compliance scores.
           </p>
         </div>
@@ -190,10 +190,7 @@ const Products = () => {
         <Alert
           variant="info"
           action={
-            <Link
-              to="/organization"
-              className="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
-            >
+            <Link to="/organization" className={`${btnPrimary} px-3 py-1.5 text-xs`}>
               Add organization
             </Link>
           }
@@ -205,13 +202,13 @@ const Products = () => {
       {products.length > 0 && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-xs">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search products..."
-              className={`${inputClass} pl-10`}
+              className={`${inputClass} pl-9`}
             />
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -220,10 +217,10 @@ const Products = () => {
                 key={f.value}
                 type="button"
                 onClick={() => setStatusFilter(f.value)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                className={`rounded-xs border px-3 py-1.5 text-xs font-medium transition-colors ${
                   statusFilter === f.value
-                    ? "bg-indigo-600 text-white shadow-xs"
-                    : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                    ? "border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-black"
+                    : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900"
                 }`}
               >
                 {f.label}
@@ -237,7 +234,7 @@ const Products = () => {
         <PageLoader label="Loading products..." />
       ) : products.length === 0 ? (
         <EmptyState
-          icon={<PackageIcon className="h-6 w-6" />}
+          icon={<PackageIcon className="h-5 w-5" />}
           title="No products yet"
           description={
             canCreate
@@ -255,12 +252,12 @@ const Products = () => {
         />
       ) : filtered.length === 0 ? (
         <EmptyState
-          icon={<SearchIcon className="h-6 w-6" />}
+          icon={<SearchIcon className="h-5 w-5" />}
           title="No matching products"
           description="Try clearing your search or selecting a different status filter."
         />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => {
             const status = getStatusMeta(p.complaineStatus);
             const risk = p.regulatory?.riskCategory;
@@ -271,36 +268,29 @@ const Products = () => {
             return (
               <div
                 key={p._id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800/80"
+                className="flex flex-col overflow-hidden rounded-xs border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
               >
-                {hasImage ? (
-                  <div className="h-44 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                {hasImage && (
+                  <div className="h-44 w-full overflow-hidden border-b border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900">
                     <img
                       src={p.images[0].url}
                       alt={p.productName}
                       className="h-full w-full object-cover"
                     />
                   </div>
-                ) : (
-                  <div className="flex h-24 items-center justify-between bg-gradient-to-br from-indigo-50 via-slate-50 to-sky-50 px-5 dark:from-indigo-950/50 dark:via-slate-900 dark:to-slate-900">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-xs dark:bg-slate-800 dark:text-indigo-400">
-                      <PackageIcon className="h-5 w-5" />
-                    </div>
-                    <Badge tone={status.tone}>{status.label}</Badge>
-                  </div>
                 )}
 
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="truncate text-base font-semibold text-slate-900 dark:text-white">
+                      <h3 className="truncate text-base font-semibold text-neutral-950 dark:text-white">
                         {p.productName}
                       </h3>
-                      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
                         {subtitle}
                       </p>
                     </div>
-                    {hasImage && <Badge tone={status.tone}>{status.label}</Badge>}
+                    <Badge tone={status.tone}>{status.label}</Badge>
                   </div>
 
                   <div className="mt-3 flex flex-wrap gap-1.5">
@@ -309,11 +299,11 @@ const Products = () => {
                         Risk: {formatRiskLevel(risk)}
                       </Badge>
                     )}
-                    <Badge tone="neutral">Score: {score}/100</Badge>
+                    <Badge tone="outline">Score: {score}/100</Badge>
                   </div>
 
                   {p.description && (
-                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                       {p.description}
                     </p>
                   )}
@@ -335,7 +325,7 @@ const Products = () => {
               Cancel
             </button>
             <button type="submit" form="product-form" disabled={saving} className={btnPrimary}>
-              {saving && <Spinner size="sm" className="border-white border-t-transparent" />}
+              {saving && <Spinner size="sm" />}
               <span>{saving ? "Saving..." : "Create product"}</span>
             </button>
           </>
@@ -347,7 +337,7 @@ const Products = () => {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="prod-name" className={labelClass}>
-                Product name<span className="ml-0.5 text-rose-500">*</span>
+                Product name<span className="ml-0.5 text-neutral-500">*</span>
               </label>
               <input id="prod-name" required value={form.productName} onChange={set("productName")} className={inputClass} />
             </div>
@@ -357,7 +347,7 @@ const Products = () => {
             </div>
             <div>
               <label htmlFor="prod-company" className={labelClass}>
-                Organization<span className="ml-0.5 text-rose-500">*</span>
+                Organization<span className="ml-0.5 text-neutral-500">*</span>
               </label>
               <select id="prod-company" required value={form.company} onChange={set("company")} className={inputClass}>
                 <option value="">Select organization</option>
@@ -368,7 +358,7 @@ const Products = () => {
             </div>
             <div>
               <label htmlFor="prod-type" className={labelClass}>
-                Product type<span className="ml-0.5 text-rose-500">*</span>
+                Product type<span className="ml-0.5 text-neutral-500">*</span>
               </label>
               <select id="prod-type" required value={form.productType} onChange={set("productType")} className={inputClass}>
                 <option value="">Select product type</option>
@@ -408,15 +398,15 @@ const Products = () => {
             </div>
           </div>
 
-          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+          <div className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+              <h3 className="text-xs font-medium tracking-wider text-neutral-500 uppercase dark:text-neutral-500">
                 Approvals
               </h3>
               <button
                 type="button"
                 onClick={() => setApprovals((a) => [...a, { authority: "", approvalNumber: "", approvalDate: "" }])}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/60"
+                className="inline-flex items-center gap-1 rounded-xs border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-900"
               >
                 <PlusIcon className="h-3.5 w-3.5" />
                 <span>Add approval</span>
@@ -424,13 +414,13 @@ const Products = () => {
             </div>
 
             {approvals.length === 0 ? (
-              <p className="text-xs text-slate-400">No regulatory approvals attached yet.</p>
+              <p className="text-xs text-neutral-500">No regulatory approvals attached yet.</p>
             ) : (
               <div className="space-y-3">
                 {approvals.map((a, i) => (
                   <div
                     key={i}
-                    className="grid items-end gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:grid-cols-[1fr_1fr_1fr_auto] dark:border-slate-800 dark:bg-slate-800/40"
+                    className="grid items-end gap-3 rounded-xs border border-neutral-200 bg-neutral-50 p-3 sm:grid-cols-[1fr_1fr_1fr_auto] dark:border-neutral-800 dark:bg-black"
                   >
                     <div>
                       <label className={labelClass}>Authority</label>
@@ -448,7 +438,7 @@ const Products = () => {
                       type="button"
                       aria-label="Remove approval"
                       onClick={() => setApprovals((x) => x.filter((_, idx) => idx !== i))}
-                      className="justify-self-end rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                      className="justify-self-end rounded-xs p-2 text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-950 dark:hover:bg-neutral-900 dark:hover:text-white"
                     >
                       <TrashIcon className="h-4 w-4" />
                     </button>
@@ -458,18 +448,18 @@ const Products = () => {
             )}
           </div>
 
-          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+          <div className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
             <label className={labelClass}>Supporting images / PDFs (max 5)</label>
             <label
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-5 text-center transition hover:border-indigo-400 hover:bg-indigo-50/30 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-indigo-500 ${
-                files.length >= 5 ? "pointer-events-none opacity-50" : ""
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-xs border border-dashed border-neutral-300 bg-neutral-50 px-4 py-5 text-center transition-colors hover:border-neutral-500 dark:border-neutral-800 dark:bg-black dark:hover:border-neutral-600 ${
+                files.length >= 5 ? "pointer-events-none opacity-40" : ""
               }`}
             >
-              <UploadIcon className="h-5 w-5 text-slate-400" />
-              <span className="mt-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+              <UploadIcon className="h-5 w-5 text-neutral-500" />
+              <span className="mt-1.5 text-sm font-medium text-neutral-800 dark:text-neutral-200">
                 Click to upload files ({files.length}/5)
               </span>
-              <span className="mt-0.5 text-xs text-slate-400">JPG, PNG, WEBP, or PDF</span>
+              <span className="mt-0.5 text-xs text-neutral-500">JPG, PNG, WEBP, or PDF</span>
               <input
                 type="file"
                 multiple
@@ -484,14 +474,14 @@ const Products = () => {
                 {files.map((file, idx) => (
                   <span
                     key={`${file.name}-${idx}`}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 py-1 pr-2 pl-3 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="inline-flex items-center gap-1.5 rounded-xs border border-neutral-200 bg-neutral-100 py-1 pr-1.5 pl-2.5 text-xs font-medium text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
                   >
                     <span className="max-w-[180px] truncate">{file.name}</span>
                     <button
                       type="button"
                       aria-label={`Remove ${file.name}`}
                       onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
-                      className="rounded-full p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-white"
+                      className="rounded-xs p-0.5 text-neutral-500 hover:bg-neutral-200 hover:text-neutral-950 dark:hover:bg-neutral-800 dark:hover:text-white"
                     >
                       <XIcon className="h-3 w-3" />
                     </button>

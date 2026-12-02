@@ -18,13 +18,13 @@ import { btnPrimary } from "./components/ui";
 const NotFound = () => (
   <div className="flex min-h-[65vh] items-center justify-center px-4 py-16">
     <div className="max-w-md text-center">
-      <p className="text-sm font-semibold tracking-widest text-indigo-600 uppercase dark:text-indigo-400">
+      <p className="text-xs font-semibold tracking-widest text-neutral-500 uppercase dark:text-neutral-500">
         404 Error
       </p>
-      <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <h2 className="mt-2 text-3xl font-bold tracking-tight text-neutral-950 dark:text-white">
         Page not found
       </h2>
-      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+      <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
         The page you are looking for does not exist or may have been moved.
       </p>
       <div className="mt-6">

@@ -2,60 +2,67 @@ import { useEffect } from "react";
 import { AlertCircleIcon, CheckCircleIcon, XIcon } from "./Icons";
 
 export const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20";
+  "w-full rounded-xs border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-950 placeholder:text-neutral-400 transition-colors focus:border-neutral-950 focus:outline-none disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500 dark:border-neutral-800 dark:bg-black dark:text-neutral-100 dark:placeholder:text-neutral-600 dark:focus:border-neutral-300 dark:disabled:bg-neutral-950";
 
 export const labelClass =
-  "mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300";
+  "mb-1.5 block text-xs font-medium text-neutral-700 dark:text-neutral-400";
 
 export const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400";
+  "inline-flex items-center justify-center gap-2 rounded-xs bg-neutral-950 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-800 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-black dark:hover:bg-neutral-200";
 
 export const btnSecondary =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
+  "inline-flex items-center justify-center gap-2 rounded-xs border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200 dark:hover:bg-neutral-900";
 
 export const Spinner = ({ size = "md", className = "" }) => {
   const sizes = {
     sm: "h-4 w-4 border-2",
-    md: "h-7 w-7 border-2",
-    lg: "h-10 w-10 border-[3px]",
+    md: "h-6 w-6 border-2",
+    lg: "h-8 w-8 border-2",
   };
   return (
     <span
       role="status"
       aria-label="Loading"
-      className={`inline-block animate-spin rounded-full border-indigo-600 border-t-transparent dark:border-indigo-400 dark:border-t-transparent ${sizes[size]} ${className}`}
+      className={`inline-block animate-spin rounded-full border-current border-t-transparent ${sizes[size]} ${className}`}
     />
   );
 };
 
 export const PageLoader = ({ label }) => (
-  <div className="flex min-h-[55vh] flex-col items-center justify-center gap-3 p-6">
+  <div className="flex min-h-[55vh] flex-col items-center justify-center gap-3 p-6 text-neutral-600 dark:text-neutral-400">
     <Spinner size="lg" />
-    {label && <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>}
+    {label && <p className="text-xs tracking-wide">{label}</p>}
   </div>
 );
 
 const ALERT_STYLES = {
   error:
-    "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200",
+    "border-neutral-300 bg-white text-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100",
   success:
-    "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-200",
+    "border-neutral-300 bg-white text-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100",
   info:
-    "border-indigo-200 bg-indigo-50 text-indigo-900 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-200",
+    "border-neutral-300 bg-white text-neutral-800 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200",
   warning:
-    "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-200",
+    "border-neutral-300 bg-white text-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100",
+};
+
+const ALERT_ACCENT = {
+  error: "border-l-2 border-l-neutral-950 dark:border-l-white",
+  success: "border-l-2 border-l-neutral-700 dark:border-l-neutral-300",
+  info: "border-l-2 border-l-neutral-400 dark:border-l-neutral-600",
+  warning: "border-l-2 border-l-neutral-600 dark:border-l-neutral-400",
 };
 
 export const Alert = ({ variant = "error", children, action, className = "" }) => (
   <div
     role="alert"
-    className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${ALERT_STYLES[variant]} ${className}`}
+    className={`flex flex-wrap items-center justify-between gap-3 rounded-xs border px-4 py-3 text-sm ${ALERT_STYLES[variant]} ${ALERT_ACCENT[variant]} ${className}`}
   >
     <div className="flex items-start gap-2.5">
       {variant === "success" ? (
-        <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0" />
+        <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600 dark:text-neutral-400" />
       ) : (
-        <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0" />
+        <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-600 dark:text-neutral-400" />
       )}
       <span>{children}</span>
     </div>
@@ -65,35 +72,31 @@ export const Alert = ({ variant = "error", children, action, className = "" }) =
 
 const BADGE_TONES = {
   neutral:
-    "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700",
-  primary:
-    "bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-950/70 dark:text-indigo-300 dark:ring-indigo-800",
-  success:
-    "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-800",
-  warning:
-    "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-950/70 dark:text-amber-300 dark:ring-amber-800",
-  error:
-    "bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-950/70 dark:text-rose-300 dark:ring-rose-800",
+    "border-neutral-200 bg-neutral-100 text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300",
+  strong:
+    "border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-black",
+  outline:
+    "border-neutral-300 bg-transparent text-neutral-700 dark:border-neutral-700 dark:text-neutral-300",
 };
 
 export const Badge = ({ tone = "neutral", children, className = "" }) => (
   <span
-    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${BADGE_TONES[tone] || BADGE_TONES.neutral} ${className}`}
+    className={`inline-flex items-center gap-1 rounded-xs border px-2 py-0.5 text-xs font-medium ${BADGE_TONES[tone] || BADGE_TONES.neutral} ${className}`}
   >
     {children}
   </span>
 );
 
 export const EmptyState = ({ icon, title, description, action }) => (
-  <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-14 text-center dark:border-slate-800 dark:bg-slate-900/40">
+  <div className="flex flex-col items-center justify-center rounded-xs border border-dashed border-neutral-300 bg-white px-6 py-14 text-center dark:border-neutral-800 dark:bg-neutral-950">
     {icon && (
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xs border border-neutral-200 bg-neutral-50 text-neutral-500 dark:border-neutral-800 dark:bg-black dark:text-neutral-400">
         {icon}
       </div>
     )}
-    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+    <h3 className="text-sm font-semibold text-neutral-950 dark:text-neutral-100">{title}</h3>
     {description && (
-      <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{description}</p>
+      <p className="mt-1 max-w-sm text-sm text-neutral-500 dark:text-neutral-400">{description}</p>
     )}
     {action && <div className="mt-5">{action}</div>}
   </div>
@@ -123,32 +126,29 @@ export const Modal = ({ open, onClose, title, subtitle, children, footer }) => {
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      <div
-        className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-      />
-      <div className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4 dark:border-slate-800">
+      <div className="fixed inset-0 bg-black/75" onClick={onClose} />
+      <div className="relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xs border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+        <div className="flex items-start justify-between gap-4 border-b border-neutral-200 px-6 py-4 dark:border-neutral-800">
           <div>
-            <h2 id="modal-title" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <h2 id="modal-title" className="text-base font-semibold text-neutral-950 dark:text-neutral-100">
               {title}
             </h2>
             {subtitle && (
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
+              <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="rounded-xs p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
           >
-            <XIcon className="h-5 w-5" />
+            <XIcon className="h-4 w-4" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-3 border-t border-slate-200 bg-slate-50/80 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/80">
+          <div className="flex items-center justify-end gap-3 border-t border-neutral-200 bg-neutral-50 px-6 py-3.5 dark:border-neutral-800 dark:bg-black">
             {footer}
           </div>
         )}

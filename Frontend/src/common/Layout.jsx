@@ -54,7 +54,7 @@ function Layout() {
 
   if (!isAuthenticated) {
     return (
-      <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-950 dark:bg-black dark:text-neutral-100">
         <Navbar darkMode={darkMode} onToggleTheme={toggleTheme} />
         <main className="flex-1">
           <div className="mx-auto w-full max-w-7xl">
@@ -72,39 +72,39 @@ function Layout() {
   const renderNavLinks = (onClick) => (
     <div className="flex h-full flex-col justify-between p-3">
       <div>
-        <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
+        <p className="mb-2 px-3 text-[11px] font-medium tracking-wider text-neutral-400 uppercase dark:text-neutral-600">
           Workspace
         </p>
-        <nav className="space-y-1">
+        <nav className="space-y-0.5">
           {primaryItems.map(({ to, title, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               onClick={onClick}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                `flex items-center gap-2.5 rounded-xs px-3 py-2 text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                    ? "bg-neutral-900 text-white dark:bg-white dark:text-black"
+                    : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
                 }`
               }
             >
-              <Icon className="h-5 w-5 shrink-0" />
+              <Icon className="h-4 w-4 shrink-0" />
               <span>{title}</span>
             </NavLink>
           ))}
         </nav>
       </div>
 
-      <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
+      <div className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
         {footerItems.map(({ to, title, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             onClick={onClick}
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-rose-50 hover:text-rose-700 dark:text-slate-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+            className="flex items-center gap-2.5 rounded-xs px-3 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
           >
-            <Icon className="h-5 w-5 shrink-0" />
+            <Icon className="h-4 w-4 shrink-0" />
             <span>{title}</span>
           </NavLink>
         ))}
@@ -113,17 +113,13 @@ function Layout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen bg-neutral-50 text-neutral-950 dark:bg-black dark:text-neutral-100">
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:flex lg:flex-col dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex h-16 items-center border-b border-slate-200 px-5 dark:border-slate-800">
-          <Link to="/dashboard" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-xs">
-              <ShieldCheckIcon className="h-4 w-4" />
-            </span>
-            <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-              Compliance Analysis
-            </span>
+      <aside className="hidden w-60 shrink-0 border-r border-neutral-200 bg-white lg:flex lg:flex-col dark:border-neutral-800 dark:bg-neutral-950">
+        <div className="flex h-14 items-center border-b border-neutral-200 px-4 dark:border-neutral-800">
+          <Link to="/dashboard" className="flex items-center gap-2 text-neutral-950 dark:text-white">
+            <ShieldCheckIcon className="h-4 w-4" />
+            <span className="text-sm font-semibold tracking-tight">Compliance Analysis</span>
           </Link>
         </div>
         <div className="flex-1 overflow-y-auto">{renderNavLinks()}</div>
@@ -132,31 +128,24 @@ function Layout() {
       {/* Mobile slide-over drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="relative z-10 flex w-64 flex-col bg-white shadow-2xl dark:bg-slate-900">
-            <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
+          <div className="fixed inset-0 bg-black/75" onClick={() => setMobileOpen(false)} />
+          <aside className="relative z-10 flex w-60 flex-col border-r border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+            <div className="flex h-14 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800">
               <Link
                 to="/dashboard"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2.5"
+                className="flex items-center gap-2 text-neutral-950 dark:text-white"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-                  <ShieldCheckIcon className="h-4 w-4" />
-                </span>
-                <span className="text-sm font-bold text-slate-900 dark:text-white">
-                  Compliance Analysis
-                </span>
+                <ShieldCheckIcon className="h-4 w-4" />
+                <span className="text-sm font-semibold">Compliance Analysis</span>
               </Link>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="rounded-xs p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-900"
               >
-                <XIcon className="h-5 w-5" />
+                <XIcon className="h-4 w-4" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto">
@@ -168,42 +157,39 @@ function Layout() {
 
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6 dark:border-slate-800/80 dark:bg-slate-900/85">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-neutral-200 bg-white px-4 sm:px-6 dark:border-neutral-800 dark:bg-black">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 lg:hidden dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="rounded-xs p-1.5 text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-950 lg:hidden dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-white"
             >
               <MenuIcon className="h-5 w-5" />
             </button>
-            <h1 className="text-sm font-semibold text-slate-900 sm:text-base dark:text-slate-100">
+            <h1 className="text-sm font-semibold text-neutral-950 dark:text-neutral-100">
               {pageTitle}
             </h1>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-              className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+              className="rounded-xs p-2 text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-white"
             >
-              {darkMode ? <SunIcon className="h-5 w-5" /> : <MoonIcon className="h-5 w-5" />}
+              {darkMode ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
             </button>
 
-            <div className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 py-1 pr-3 pl-1.5 dark:border-slate-800 dark:bg-slate-800/70">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white">
+            <div className="flex items-center gap-2 rounded-xs border border-neutral-200 bg-neutral-50 py-1 pr-2.5 pl-1.5 dark:border-neutral-800 dark:bg-neutral-950">
+              <span className="flex h-6 w-6 items-center justify-center rounded-xs bg-neutral-900 text-[11px] font-semibold text-white dark:bg-neutral-100 dark:text-black">
                 {initials}
               </span>
-              <span className="hidden text-sm font-medium text-slate-700 sm:inline dark:text-slate-200">
+              <span className="hidden text-xs font-medium text-neutral-800 sm:inline dark:text-neutral-200">
                 {user?.username}
               </span>
-              <Badge
-                tone={user?.role === "admin" ? "primary" : "neutral"}
-                className="capitalize"
-              >
+              <Badge tone="outline" className="capitalize">
                 {user?.role}
               </Badge>
             </div>

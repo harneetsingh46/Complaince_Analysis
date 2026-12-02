@@ -150,10 +150,10 @@ const Frameworks = () => {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
             Compliance frameworks
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
             Define regulatory standards, jurisdictions, and control requirements.
           </p>
         </div>
@@ -167,13 +167,13 @@ const Frameworks = () => {
 
       {items.length > 0 && (
         <div className="relative max-w-sm">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search frameworks..."
-            className={`${inputClass} pl-10`}
+            className={`${inputClass} pl-9`}
           />
         </div>
       )}
@@ -182,7 +182,7 @@ const Frameworks = () => {
         <PageLoader label="Loading frameworks..." />
       ) : items.length === 0 ? (
         <EmptyState
-          icon={<ScaleIcon className="h-6 w-6" />}
+          icon={<ScaleIcon className="h-5 w-5" />}
           title="No frameworks yet"
           description="Create your first compliance framework and define its mandatory controls."
           action={
@@ -194,7 +194,7 @@ const Frameworks = () => {
         />
       ) : filtered.length === 0 ? (
         <EmptyState
-          icon={<SearchIcon className="h-6 w-6" />}
+          icon={<SearchIcon className="h-5 w-5" />}
           title="No matching frameworks"
           description="Try a different keyword."
         />
@@ -220,40 +220,40 @@ const Frameworks = () => {
             return (
               <div
                 key={f._id}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition dark:border-slate-800 dark:bg-slate-900"
+                className="overflow-hidden rounded-xs border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
               >
                 <button
                   type="button"
                   aria-expanded={isExpanded}
                   onClick={() => setExpandedId(isExpanded ? null : f._id)}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900"
                 >
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-base font-semibold text-slate-900 dark:text-white">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold text-neutral-950 dark:text-white">
                       {f.name}
                     </span>
-                    <Badge tone="primary">{f.shortCode}</Badge>
-                    <Badge tone="neutral">v{f.version}</Badge>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <Badge tone="strong">{f.shortCode}</Badge>
+                    <Badge tone="outline">v{f.version}</Badge>
+                    <span className="text-xs text-neutral-500 dark:text-neutral-400">
                       {summaryMeta}
                     </span>
                   </div>
                   <ChevronDownIcon
-                    className={`h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 ${
+                    className={`h-4 w-4 shrink-0 text-neutral-500 transition-transform duration-150 ${
                       isExpanded ? "rotate-180" : ""
                     }`}
                   />
                 </button>
 
                 {isExpanded && (
-                  <div className="border-t border-slate-200 px-5 py-4 dark:border-slate-800">
+                  <div className="border-t border-neutral-200 px-5 py-4 dark:border-neutral-800">
                     {f.description && (
-                      <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
                         {f.description}
                       </p>
                     )}
                     {detailMeta && (
-                      <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                      <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
                         {detailMeta}
                       </p>
                     )}
@@ -263,10 +263,10 @@ const Frameworks = () => {
                         {f.controls.map((c) => (
                           <div
                             key={c._id || c.controlId}
-                            className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40"
+                            className="rounded-xs border border-neutral-200 bg-neutral-50 p-3.5 dark:border-neutral-800 dark:bg-black"
                           >
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                              <span className="text-sm font-medium text-neutral-950 dark:text-neutral-100">
                                 {c.controlId} — {c.title}
                               </span>
                               {c.riskLevel && (
@@ -274,10 +274,10 @@ const Frameworks = () => {
                                   {formatRiskLevel(c.riskLevel)}
                                 </Badge>
                               )}
-                              {c.mandatory && <Badge tone="neutral">Mandatory</Badge>}
+                              {c.mandatory && <Badge tone="outline">Mandatory</Badge>}
                             </div>
                             {(c.requirementText || c.description) && (
-                              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
+                              <p className="mt-1.5 text-sm text-neutral-600 dark:text-neutral-400">
                                 {c.requirementText || c.description}
                               </p>
                             )}
@@ -304,7 +304,7 @@ const Frameworks = () => {
               Cancel
             </button>
             <button type="submit" form="framework-form" disabled={saving} className={btnPrimary}>
-              {saving && <Spinner size="sm" className="border-white border-t-transparent" />}
+              {saving && <Spinner size="sm" />}
               <span>{saving ? "Saving..." : "Create framework"}</span>
             </button>
           </>
@@ -316,37 +316,37 @@ const Frameworks = () => {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="fw-name" className={labelClass}>
-                Name<span className="ml-0.5 text-rose-500">*</span>
+                Name<span className="ml-0.5 text-neutral-500">*</span>
               </label>
               <input id="fw-name" required value={form.name} onChange={set("name")} className={inputClass} />
             </div>
             <div>
               <label htmlFor="fw-code" className={labelClass}>
-                Short code<span className="ml-0.5 text-rose-500">*</span>
+                Short code<span className="ml-0.5 text-neutral-500">*</span>
               </label>
               <input id="fw-code" required value={form.shortCode} onChange={set("shortCode")} placeholder="ISO-13485" className={inputClass} />
             </div>
             <div>
               <label htmlFor="fw-authority" className={labelClass}>
-                Authority<span className="ml-0.5 text-rose-500">*</span>
+                Authority<span className="ml-0.5 text-neutral-500">*</span>
               </label>
               <input id="fw-authority" required value={form.authority} onChange={set("authority")} className={inputClass} />
             </div>
             <div>
               <label htmlFor="fw-country" className={labelClass}>
-                Country<span className="ml-0.5 text-rose-500">*</span>
+                Country<span className="ml-0.5 text-neutral-500">*</span>
               </label>
               <input id="fw-country" required value={form.country} onChange={set("country")} className={inputClass} />
             </div>
             <div>
               <label htmlFor="fw-version" className={labelClass}>
-                Version<span className="ml-0.5 text-rose-500">*</span>
+                Version<span className="ml-0.5 text-neutral-500">*</span>
               </label>
               <input id="fw-version" required value={form.version} onChange={set("version")} className={inputClass} />
             </div>
             <div>
               <label htmlFor="fw-industry" className={labelClass}>
-                Industry<span className="ml-0.5 text-rose-500">*</span>
+                Industry<span className="ml-0.5 text-neutral-500">*</span>
               </label>
               <input id="fw-industry" required value={form.industry} onChange={set("industry")} className={inputClass} />
             </div>
@@ -354,25 +354,25 @@ const Frameworks = () => {
 
           <div>
             <span className={labelClass}>
-              Applies to<span className="ml-0.5 text-rose-500">*</span>
+              Applies to<span className="ml-0.5 text-neutral-500">*</span>
             </span>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {APPLIES_TO_OPTIONS.map((opt) => {
                 const checked = form.appliesTo.includes(opt.value);
                 return (
                   <label
                     key={opt.value}
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition ${
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-xs border px-3 py-1.5 text-sm font-medium transition-colors ${
                       checked
-                        ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-300"
-                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                        ? "border-neutral-950 bg-neutral-950 text-white dark:border-white dark:bg-white dark:text-black"
+                        : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-black dark:text-neutral-300 dark:hover:bg-neutral-900"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleAppliesTo(opt.value)}
-                      className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      className="h-3.5 w-3.5 accent-neutral-900 dark:accent-white"
                     />
                     <span>{opt.label}</span>
                   </label>
@@ -383,20 +383,20 @@ const Frameworks = () => {
 
           <div>
             <label htmlFor="fw-desc" className={labelClass}>
-              Description<span className="ml-0.5 text-rose-500">*</span>
+              Description<span className="ml-0.5 text-neutral-500">*</span>
             </label>
             <textarea id="fw-desc" rows={3} required value={form.description} onChange={set("description")} className={inputClass} />
           </div>
 
-          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
+          <div className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+              <h3 className="text-xs font-medium tracking-wider text-neutral-500 uppercase dark:text-neutral-500">
                 Controls
               </h3>
               <button
                 type="button"
                 onClick={() => setControls((c) => [...c, { ...emptyControl }])}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/60"
+                className="inline-flex items-center gap-1 rounded-xs border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-800 transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-900"
               >
                 <PlusIcon className="h-3.5 w-3.5" />
                 <span>Add control</span>
@@ -407,18 +407,18 @@ const Frameworks = () => {
               {controls.map((c, i) => (
                 <div
                   key={i}
-                  className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40"
+                  className="space-y-3 rounded-xs border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-black"
                 >
                   <div className="grid gap-3 sm:grid-cols-[1fr_2fr_1fr]">
                     <div>
                       <label className={labelClass}>
-                        Control ID<span className="ml-0.5 text-rose-500">*</span>
+                        Control ID<span className="ml-0.5 text-neutral-500">*</span>
                       </label>
                       <input required value={c.controlId} onChange={(e) => setControl(i, "controlId", e.target.value)} placeholder="CTRL-01" className={inputClass} />
                     </div>
                     <div>
                       <label className={labelClass}>
-                        Title<span className="ml-0.5 text-rose-500">*</span>
+                        Title<span className="ml-0.5 text-neutral-500">*</span>
                       </label>
                       <input required value={c.title} onChange={(e) => setControl(i, "title", e.target.value)} className={inputClass} />
                     </div>
@@ -448,12 +448,12 @@ const Frameworks = () => {
                       <input value={c.tags} onChange={(e) => setControl(i, "tags", e.target.value)} placeholder="security, audit" className={inputClass} />
                     </div>
                     <div className="flex items-center justify-between gap-3 sm:pb-1">
-                      <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
                         <input
                           type="checkbox"
                           checked={c.mandatory}
                           onChange={(e) => setControl(i, "mandatory", e.target.checked)}
-                          className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                          className="h-4 w-4 accent-neutral-900 dark:accent-white"
                         />
                         <span>Mandatory</span>
                       </label>
@@ -462,7 +462,7 @@ const Frameworks = () => {
                         aria-label="Remove control"
                         disabled={controls.length === 1}
                         onClick={() => setControls((x) => x.filter((_, idx) => idx !== i))}
-                        className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+                        className="rounded-xs p-2 text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-neutral-900 dark:hover:text-white"
                       >
                         <TrashIcon className="h-4 w-4" />
                       </button>

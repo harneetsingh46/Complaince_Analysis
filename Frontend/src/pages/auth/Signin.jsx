@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { EyeIcon, EyeOffIcon, ShieldCheckIcon } from "../../components/Icons";
+import { EyeIcon, EyeOffIcon } from "../../components/Icons";
 import { Alert, Spinner, btnPrimary, inputClass, labelClass } from "../../components/ui";
 
 const Signin = () => {
@@ -39,23 +39,20 @@ const Signin = () => {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-8.5rem)] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md rounded-xs border border-neutral-200 bg-white p-6 sm:p-8 dark:border-neutral-800 dark:bg-neutral-950">
         <div className="mb-6">
-          <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
-            <ShieldCheckIcon className="h-6 w-6" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl font-semibold tracking-tight text-neutral-950 dark:text-white">
             Sign in
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Welcome back. Enter your details to access your workspace.
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+            Enter your email and password to access your workspace.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {justRegistered && !error && (
-            <Alert variant="success">Account created! Please sign in to continue.</Alert>
+            <Alert variant="success">Account created. Please sign in to continue.</Alert>
           )}
           {error && <Alert variant="error">{error}</Alert>}
 
@@ -97,7 +94,7 @@ const Signin = () => {
                 type="button"
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-neutral-400 transition-colors hover:text-neutral-700 dark:hover:text-neutral-200"
               >
                 {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
               </button>
@@ -105,15 +102,15 @@ const Signin = () => {
           </div>
 
           <button type="submit" disabled={loading} className={`${btnPrimary} w-full py-2.5`}>
-            {loading && <Spinner size="sm" className="border-white border-t-transparent" />}
+            {loading && <Spinner size="sm" />}
             <span>{loading ? "Signing in..." : "Sign in"}</span>
           </button>
 
-          <p className="pt-2 text-center text-sm text-slate-500 dark:text-slate-400">
+          <p className="pt-2 text-center text-sm text-neutral-500 dark:text-neutral-400">
             Don&apos;t have an account?{" "}
             <Link
               to="/signup"
-              className="font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+              className="font-medium text-neutral-950 underline underline-offset-4 dark:text-white"
             >
               Sign up
             </Link>

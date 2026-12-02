@@ -123,7 +123,7 @@ const Organization = () => {
       <div>
         <label htmlFor={id} className={labelClass}>
           {label}
-          {props.required && <span className="ml-0.5 text-rose-500">*</span>}
+          {props.required && <span className="ml-0.5 text-neutral-500">*</span>}
         </label>
         <input
           id={id}
@@ -140,10 +140,10 @@ const Organization = () => {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
             Organizations
           </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
             Manage registered legal entities, contacts, and regulatory identifiers.
           </p>
         </div>
@@ -157,13 +157,13 @@ const Organization = () => {
 
       {companies.length > 0 && (
         <div className="relative max-w-sm">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search organizations..."
-            className={`${inputClass} pl-10`}
+            className={`${inputClass} pl-9`}
           />
         </div>
       )}
@@ -172,7 +172,7 @@ const Organization = () => {
         <PageLoader label="Loading organizations..." />
       ) : companies.length === 0 ? (
         <EmptyState
-          icon={<BuildingIcon className="h-6 w-6" />}
+          icon={<BuildingIcon className="h-5 w-5" />}
           title="No organizations yet"
           description="Register your first company to start cataloging products and tracking regulatory compliance."
           action={
@@ -184,7 +184,7 @@ const Organization = () => {
         />
       ) : filtered.length === 0 ? (
         <EmptyState
-          icon={<SearchIcon className="h-6 w-6" />}
+          icon={<SearchIcon className="h-5 w-5" />}
           title="No matching organizations"
           description="Try adjusting your search query."
         />
@@ -200,49 +200,44 @@ const Organization = () => {
             return (
               <div
                 key={c._id}
-                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-indigo-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-800/80"
+                className="flex flex-col rounded-xs border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950"
               >
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
-                    <BuildingIcon className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="truncate text-base font-semibold text-slate-900 dark:text-white">
-                      {c.dbaName}
-                    </h3>
-                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                      {c.legalName}
-                    </p>
-                  </div>
+                <div className="min-w-0">
+                  <h3 className="truncate text-base font-semibold text-neutral-950 dark:text-white">
+                    {c.dbaName}
+                  </h3>
+                  <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
+                    {c.legalName}
+                  </p>
                 </div>
 
-                <div className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                <div className="mt-4 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
                   {location && (
                     <div className="flex items-start gap-2">
-                      <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                      <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400 dark:text-neutral-500" />
                       <span>{location}</span>
                     </div>
                   )}
                   {contact && (
                     <div className="flex items-start gap-2">
-                      <MailIcon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                      <MailIcon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400 dark:text-neutral-500" />
                       <span className="break-words">{contact}</span>
                     </div>
                   )}
                   {c.phoneNumber && (
                     <div className="flex items-center gap-2">
-                      <PhoneIcon className="h-4 w-4 shrink-0 text-slate-400" />
+                      <PhoneIcon className="h-4 w-4 shrink-0 text-neutral-400 dark:text-neutral-500" />
                       <span>{c.phoneNumber}</span>
                     </div>
                   )}
                   {c.website && (
                     <div className="flex items-center gap-2">
-                      <ExternalLinkIcon className="h-4 w-4 shrink-0 text-indigo-500" />
+                      <ExternalLinkIcon className="h-4 w-4 shrink-0 text-neutral-400 dark:text-neutral-500" />
                       <a
                         href={normalizeUrl(c.website)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="truncate text-indigo-600 hover:underline dark:text-indigo-400"
+                        className="truncate text-neutral-900 underline underline-offset-4 dark:text-neutral-100"
                       >
                         {c.website}
                       </a>
@@ -251,7 +246,7 @@ const Organization = () => {
                 </div>
 
                 {identifiers.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3.5 dark:border-slate-800">
+                  <div className="mt-4 flex flex-wrap gap-1.5 border-t border-neutral-200 pt-3.5 dark:border-neutral-800">
                     {identifiers.map(([label, val]) => (
                       <Badge key={label} tone="neutral">
                         {label}: {val}
@@ -276,7 +271,7 @@ const Organization = () => {
               Cancel
             </button>
             <button type="submit" form="org-form" disabled={saving} className={btnPrimary}>
-              {saving && <Spinner size="sm" className="border-white border-t-transparent" />}
+              {saving && <Spinner size="sm" />}
               <span>{saving ? "Saving..." : "Create organization"}</span>
             </button>
           </>
@@ -292,8 +287,8 @@ const Organization = () => {
             {renderField("Website", "website", null, { required: true, placeholder: "https://example.com" })}
           </div>
 
-          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
-            <h3 className="mb-3 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+          <div className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
+            <h3 className="mb-3 text-xs font-medium tracking-wider text-neutral-500 uppercase dark:text-neutral-500">
               Address
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -305,8 +300,8 @@ const Organization = () => {
             </div>
           </div>
 
-          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
-            <h3 className="mb-3 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+          <div className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
+            <h3 className="mb-3 text-xs font-medium tracking-wider text-neutral-500 uppercase dark:text-neutral-500">
               Primary contact
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -315,8 +310,8 @@ const Organization = () => {
             </div>
           </div>
 
-          <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
-            <h3 className="mb-3 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+          <div className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
+            <h3 className="mb-3 text-xs font-medium tracking-wider text-neutral-500 uppercase dark:text-neutral-500">
               Identifiers (optional)
             </h3>
             <div className="grid gap-4 sm:grid-cols-3">
